@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT3100 - Đề 11: Câu hỏi Trả lời ngắn &amp; Tự luận</title>
+<style>
+:root {
+  --bg: #f4f6fb; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+  --primary: #2563eb; --primary-d: #1d4ed8; --border: #e2e8f0;
+  --ok-bg: #ecfdf5; --ok-bd: #10b981; --ok-tx: #065f46;
+  --err-bg: #fef2f2; --err-bd: #ef4444; --err-tx: #991b1b;
+  --warn-bg: #fffbeb; --warn-bd: #f59e0b; --warn-tx: #92400e;
+  --code-bg: #0f172a; --code-tx: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+.topbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+.title-wrap h1 { margin: 0; font-size: 1.12rem; color: #0f172a; }
+.title-wrap .sub { font-size: 0.82rem; color: var(--muted); }
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge { background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; border: 1px solid #bfdbfe; }
+.btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+.btn:hover { background: var(--primary-d); }
+.btn-sec { background: #fff; color: var(--text); border: 1px solid var(--border); }
+.btn-sec:hover { background: #f8fafc; }
+.wrap { max-width: 960px; margin: 20px auto; padding: 0 16px 60px; }
+.score-banner { display: none; background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; }
+.score-banner.show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.score-big { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+.nav-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+.nav-dot { width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #334155; }
+.nav-dot.done { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+.nav-dot.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+.nav-dot.err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-tx); }
+.qcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); scroll-margin-top: 86px; }
+.qcard.ok { border-color: var(--ok-bd); }
+.qcard.err { border-color: var(--err-bd); }
+.qhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.qnum { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+.tag { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.tag-id { background: #f1f5f9; color: #475569; }
+.tag-multi { background: #fef3c7; color: #92400e; }
+.tag-rec { background: #e0e7ff; color: #3730a3; }
+.qstem { font-size: 0.98rem; font-weight: 500; margin-bottom: 10px; white-space: pre-wrap; }
+pre.code { background: var(--code-bg); color: var(--code-tx); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-family: "JetBrains Mono", Consolas, Monaco, monospace; font-size: 0.85rem; line-height: 1.48; margin: 10px 0 14px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: 0.12s; background: #fff; }
+.opt:hover { background: #f8fafc; border-color: #cbd5e1; }
+.opt input { margin-top: 3px; transform: scale(1.1); accent-color: var(--primary); }
+.opt.is-correct { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); font-weight: 600; }
+.opt.is-wrong { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-tx); }
+.short-input, .essay-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.94rem; font-family: inherit; }
+.essay-input { min-height: 110px; resize: vertical; }
+.explain { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; border-left: 4px solid var(--primary); background: #f8fafc; }
+.explain.show { display: block; }
+.explain.ok { background: var(--ok-bg); border-left-color: var(--ok-bd); color: var(--ok-tx); }
+.explain.err { background: var(--err-bg); border-left-color: var(--err-bd); color: var(--err-tx); }
+.explain.info { background: #eff6ff; border-left-color: var(--primary); color: #1e3a8a; }
+.footer-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
+@media (max-width: 640px) { .topbar { padding: 10px 12px; } .qcard { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="title-wrap">
+    <h1>IT3100 - Đề 11: Câu hỏi Trả lời ngắn &amp; Tự luận</h1>
+    <div class="sub">13 câu (11 trả lời ngắn + 2 tự luận) • Hiện đáp án &amp; gợi ý giải chi tiết khi bấm nộp</div>
+  </div>
+  <div class="controls">
+    <span class="badge" id="progText">Đã làm: 0/13</span>
+    <button class="btn" onclick="gradeQuiz()">Nộp bài &amp; Chấm điểm</button>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="score-banner" id="scoreBanner">
+    <div>
+      <div class="score-big" id="scoreBig"></div>
+      <div style="color:#475569;font-size:0.92rem;" id="scoreSub"></div>
+    </div>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại đề này</button>
+  </div>
+  <div class="nav-grid" id="navGrid"></div>
+  <div id="qList"></div>
+  <div class="footer-actions">
+    <button class="btn" onclick="gradeQuiz()">Nộp bài &amp; Chấm điểm</button>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại</button>
+  </div>
+</div>
+<script>
+const EXAM_DATA = [{"id": "P1-25", "type": "short", "multi": false, "stem": "Đoạn mã sau in ra gì ?", "code": "class A { void f() { System.out.print(\"A\"); } }\nclass B extends A { void f() { System.out.print(\"B\"); } }\n// Gọi lần lượt phương thức f() theo đề bài để ra chuỗi kết quả.", "options": [], "ref": "AbABAb dEEE", "explain": "Đáp án gốc từ đề thi IT3100: AbABAb dEEE.", "rec": true}, {"id": "P1-132", "type": "short", "multi": false, "stem": "kết quả in ra là màn hình?", "code": "int i;\nSystem.out.print(i=5);\nSystem.out.print(i+=4);\nSystem.out.print(i++);\nSystem.out.print(--i);", "options": [], "ref": "5999", "explain": "i=5 in 5; i+=4 (i=9) in 9; i++ in 9 rồi tăng thành 10; --i giảm về 9 rồi in 9. Ghép lại: 5999.", "rec": false}, {"id": "P1-146", "type": "essay", "multi": false, "stem": "(TỰ LUẬN)\n1. viết một giao diện có tên X chứa:\nviết một giao diện có tên Y chứa:\nphương thức không được định nghĩa, có tên là sumOneToN không có tham số đầu vào,\nkhông có đầu ra, phạm vi truy cập là public.\n2. viết một lớp trừu tượng có tên Z chứa:\nphương thức có tên là printSum không có tham số đầu vào, không có đầu ra, có phạm vi\ntruy cập là public. Phương thức này phải được định nghĩa sẵn trong lớp Z: in giá trị của\nthuộc tính sum ra màn hình.\n3. viết một lớp thực thi có tên W kế thừa lớp trừu tượng Z và cài đặt hai giao diện X, Y\nvà:\nviết đè phương thức sumOneToN với nhiệm vụ của phương thức này là tính tổng từ 1 tới\nN và gán vào thuộc tính sum.\n2. public interface Y { public void sumOneToN(); }", "code": "thuộc tính N kiểu int có giá trị bằng 1000 và phạm vi truy cập là public.\nthuộc tính tên là sum có kiểu int có phạm vi truy cập là protected.\n// 1. public interface X { int N = 1000; } //\n// 3. public abstract class Z { protected int sum;", "options": [], "ref": "public interface X {\n    public static final int N = 1000;\n    void printSum();\n}\npublic interface Y {\n    void sumOneToN();\n}\npublic abstract class Z {\n    protected int sum;\n    public void printSum() {\n        System.out.println(sum);\n    }\n}\npublic class W extends Z implements X, Y {\n    @Override\n    public void sumOneToN() {\n        sum = 0;\n        for (int i = 1; i <= N; i++) {\n            sum += i;\n        }\n    }\n}", "explain": "Giao diện X định nghĩa hằng N = 1000 và phương thức printSum(); Z cài đặt printSum(); W kế thừa Z và thực thi cả X, Y.", "rec": false}, {"id": "P1-193", "type": "essay", "multi": false, "stem": "(TỰ LUẬN) 1.Nêu và phân tích 4 nguyên lý chính của lập trình hướng đối tượng\n2. Phân biệt sự giống và khác nhau giữa Interface và abstract class\n3. Ngoại lệ là gì? Ưu điểm của mô hình xử lý ngoại lệ trong Java?", "code": "", "options": [], "ref": "1. 4 nguyên lý OOP:\n- Đóng gói (Encapsulation): ẩn dữ liệu bằng private, cung cấp getter/setter.\n- Kế thừa (Inheritance): lớp con tái sử dụng và mở rộng thuộc tính/hành vi lớp cha (extends).\n- Đa hình (Polymorphism): một giao diện nhiều cách thực thi (overloading & overriding).\n- Trừu tượng (Abstraction): ẩn chi tiết cài đặt, chỉ phơi bày hành vi cần thiết (abstract class & interface).\n\n2. Abstract Class vs Interface:\n- Giống: đều không thể khởi tạo trực tiếp bằng new, dùng để đạt tính trừu tượng.\n- Khác: abstract class hỗ trợ đơn kế thừa, có constructor, thuộc tính thường/final; interface hỗ trợ đa thực thi (implements nhiều), thuộc tính mặc định public static final, không có constructor.", "explain": "Trình bày rõ định nghĩa, ví dụ ngắn gọn và bảng so sánh Abstract Class vs Interface.", "rec": false}, {"id": "P2-1", "type": "short", "multi": false, "stem": "Cho biết kết quả thực hiện của đoạn mã sau?", "code": "public class LastLaugh {\npublic static void main(String args[]) {\nSystem.out.print(\"H\" + \"a\");\nSystem.out.print(\"H\" + 'a');\nSystem.out.print('H' + 'a');\n}\n}", "options": [], "ref": "HaHa169", "explain": "\"Ha\" + \"Ha\" là nối chuỗi -> \"HaHa\". Phép cộng ký tự 'H' + 'a' dùng mã ASCII (72 + 97 = 169) -> \"HaHa169\".", "rec": false}, {"id": "P2-31", "type": "short", "multi": false, "stem": "Giả sử 1 chương trình Javafx có 1 layout flow pane, trong đó chứa 1 Button, 1 đoạn để\nviết chữ và 1 hình tròn. Biết rằng các đối tượng trên được đăng ký handlers và filters\nsao khi sau khi nhấn vào hình tròn ta được đoạn text:\nFilter in flow pane Filter in circle Handler in circle Handler in flow pane\nTa thay thế đoạn code liên quan ở chương trình gốc bởi đoạn code ở hình dưới. Cho\nbiết khi này nếu nhấn vào Button thì sẽ in ra dòng chữ gì?", "code": "// Trong filter của FlowPane gọi event.consume() nên sự kiện dừng ở FlowPane\nflowPane.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> {\n    System.out.print(\"Filter in flow pane\");\n    e.consume();\n});", "options": [], "ref": "Filter in flow pane", "explain": "Sự kiện đi qua giai đoạn capturing (filter) từ node cha xuống con. Khi filter ở FlowPane gọi e.consume(), sự kiện bị chặn lại và không xuống tới Button hay handler.", "rec": true}, {"id": "P2-56", "type": "short", "multi": false, "stem": "Viết đáp án dưới dạng: (nếu hàm nào không gọi đc thì điền chỗ đó là N)\nA B C D E", "code": "// Ánh xạ thứ tự ưu tiên chọn hàm nạp chồng (overloading) trong Java:\n// Exact match -> Widening -> Boxing/Unboxing -> Varargs -> Không gọi được (N)", "options": [], "ref": "F A E C N", "explain": "Đáp án gốc từ đề thi IT3100: F A E C N.", "rec": true}, {"id": "P2-76", "type": "short", "multi": false, "stem": "Cho đoạn mã nguồn dưới đây:\nkết quả in ra là gì?", "code": "int x = 9;\nint y = -7;\nSystem.out.print(x%y);\nx = -9;\nSystem.out.print(x%y);\ny = 7;\nSystem.out.print(x%y);", "options": [], "ref": "2-2-2", "explain": "Trong Java, dấu của phép chia lấy dư (%) luôn theo dấu số bị chia (x): 9%-7 = 2, -9%-7 = -2, -9%7 = -2 -> 2-2-2.", "rec": false}, {"id": "P2-113", "type": "short", "multi": false, "stem": "Cho biết kết quả thực hiện của đoạn mã sau?", "code": "public class MyClass {\npublic static void main(String[] args) {\nSystem.out.print(1 + 2 + \"3\");\nSystem.out.print(\"1\" + 2 + 3);\n}\n}", "options": [], "ref": "33123", "explain": "Thứ tự ưu tiên toán tử cộng từ trái sang phải giữa số nguyên và chuỗi trong System.out.print -> 33123.", "rec": false}, {"id": "P2-114", "type": "short", "multi": false, "stem": "Kết quả in ra?", "code": "System.out.print((short)Double.POSITIVE_INFINITY);\nSystem.out.print((short)Double.NEGATIVE_INFINITY);\nSystem.out.print((short)Double.NaN);\nSystem.out.print((int)(char)Double.POSITIVE_INFINITY);\nSystem.out.print((int)(char)Double.NEGATIVE_INFINITY);\nSystem.out.print((int)(char)Double.NaN);", "options": [], "ref": "-1006553500", "explain": "Ép kiểu Double.POSITIVE_INFINITY sang int được Integer.MAX_VALUE (0x7fffffff), ép tiếp sang short cắt 16 bit thấp được -1; tương tự với NEGATIVE_INFINITY và NaN (0).", "rec": false}, {"id": "P2-130", "type": "short", "multi": false, "stem": "Cho đoạn mã nguồn dưới đây:\nKết quả in ra là gì?", "code": "System.out.print(-3 >> 31);System.out.print(-3 >>> 31);", "options": [], "ref": "-11", "explain": "Dịch phải có dấu (-3 >> 31) giữ bit dấu 1 thành -1; dịch phải không dấu (-3 >>> 31) chèn bit 0 bên trái thành 1 -> ghép lại: -11.", "rec": false}, {"id": "P2-156", "type": "short", "multi": false, "stem": "Kết quả in ra màn hình?", "code": "int a=1, b=2, c=3;\nSystem.out.print(a + b * c == 7 | ++a == 2);\nSystem.out.print(a + b * c == 7 || ++a == 2);\nSystem.out.print(a);", "options": [], "ref": "truefalse3", "explain": "Toán tử | không ngắn mạch (vẫn thực thi vế phải ++a), || ngắn mạch (bỏ qua vế phải khi vế trái true).", "rec": false}, {"id": "P2-172", "type": "short", "multi": false, "stem": "kết quả in ra màn hình?", "code": "int a = 1, b = 2, c = 3;\nSystem.out.print(a + b << c - 1);", "options": [], "ref": "12", "explain": "Độ ưu tiên toán tử + và - cao hơn <<: (1 + 2) << (3 - 1) = 3 << 2 = 3 * 4 = 12.", "rec": false}];
+let submitted = false;
+
+function renderQuiz() {
+  const nav = document.getElementById('navGrid');
+  const list = document.getElementById('qList');
+  nav.innerHTML = ''; list.innerHTML = '';
+  EXAM_DATA.forEach((q, idx) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot'; dot.id = 'dot-' + idx; dot.textContent = idx + 1;
+    dot.onclick = () => document.getElementById('q-' + idx).scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'qcard'; card.id = 'q-' + idx;
+    let badges = `<span class="qnum">Câu ${idx + 1}</span><span class="tag tag-id">${q.id}</span>`;
+    if (q.type === 'mcq' && q.multi) badges += `<span class="tag tag-multi">Chọn nhiều đáp án</span>`;
+    if (q.type === 'short') badges += `<span class="tag tag-multi">Trả lời ngắn</span>`;
+    if (q.type === 'essay') badges += `<span class="tag tag-multi">Tự luận</span>`;
+    if (q.rec) badges += `<span class="tag tag-rec">Code minh họa / chuyển từ ảnh</span>`;
+
+    let body = `<div class="qhead">${badges}</div><div class="qstem">${esc(q.stem)}</div>`;
+    if (q.code && q.code.trim()) body += `<pre class="code"><code>${esc(q.code)}</code></pre>`;
+
+    if (q.type === 'mcq') {
+      const itype = q.multi ? 'checkbox' : 'radio';
+      body += `<div class="opts">`;
+      q.options.forEach((op, oi) => {
+        const lbl = String.fromCharCode(65 + oi);
+        body += `<label class="opt" id="opt-${idx}-${oi}">
+          <input type="${itype}" name="q_${idx}" value="${oi}" onchange="markDone(${idx})">
+          <span><strong>${lbl}.</strong> ${esc(op)}</span>
+        </label>`;
+      });
+      body += `</div>`;
+    } else if (q.type === 'short') {
+      body += `<input type="text" class="short-input" id="inp-${idx}" placeholder="Nhập câu trả lời của bạn..." oninput="markDone(${idx})">`;
+    } else {
+      body += `<textarea class="essay-input" id="inp-${idx}" placeholder="Nhập bài làm / ý chính của bạn..." oninput="markDone(${idx})"></textarea>`;
+    }
+
+    body += `<div class="explain" id="exp-${idx}"></div>`;
+    card.innerHTML = body;
+    list.appendChild(card);
+  });
+  updateProgress();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function markDone(idx) {
+  if (submitted) return;
+  const q = EXAM_DATA[idx];
+  const dot = document.getElementById('dot-' + idx);
+  let has = false;
+  if (q.type === 'mcq') has = document.querySelectorAll(`input[name="q_${idx}"]:checked`).length > 0;
+  else has = document.getElementById(`inp-${idx}`).value.trim().length > 0;
+  dot.classList.toggle('done', has);
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = EXAM_DATA.length;
+  let done = 0;
+  EXAM_DATA.forEach((q, idx) => {
+    if (q.type === 'mcq') { if (document.querySelectorAll(`input[name="q_${idx}"]:checked`).length > 0) done++; }
+    else { if (document.getElementById(`inp-${idx}`).value.trim().length > 0) done++; }
+  });
+  document.getElementById('progText').textContent = `Đã làm: ${done}/${total}`;
+}
+
+function gradeQuiz() {
+  submitted = true;
+  let correctCount = 0;
+  let autoTotal = 0;
+  EXAM_DATA.forEach((q, idx) => {
+    const card = document.getElementById('q-' + idx);
+    const dot = document.getElementById('dot-' + idx);
+    const exp = document.getElementById('exp-' + idx);
+    card.classList.remove('ok', 'err'); dot.classList.remove('ok', 'err', 'done');
+    exp.className = 'explain show';
+
+    if (q.type === 'mcq') {
+      autoTotal++;
+      const checked = Array.from(document.querySelectorAll(`input[name="q_${idx}"]:checked`)).map(el => Number(el.value)).sort((a,b)=>a-b);
+      const ans = [...q.ans].sort((a,b)=>a-b);
+      const isOk = checked.length === ans.length && checked.every((v, i) => v === ans[i]);
+      q.options.forEach((_, oi) => {
+        const lbl = document.getElementById(`opt-${idx}-${oi}`);
+        lbl.classList.remove('is-correct', 'is-wrong');
+        if (ans.includes(oi)) lbl.classList.add('is-correct');
+        else if (checked.includes(oi)) lbl.classList.add('is-wrong');
+      });
+      if (isOk) { correctCount++; card.classList.add('ok'); dot.classList.add('ok'); exp.classList.add('ok'); }
+      else { card.classList.add('err'); dot.classList.add('err'); exp.classList.add('err'); }
+      const ansLbl = ans.map(i => String.fromCharCode(65 + i)).join(', ');
+      exp.innerHTML = `<strong>${isOk ? '✓ Chính xác!' : '✗ Chưa đúng.'} Đáp án đúng: ${ansLbl}</strong><br>${esc(q.explain)}`;
+    } else if (q.type === 'short') {
+      autoTotal++;
+      const val = document.getElementById(`inp-${idx}`).value.trim();
+      const norm = s => s.toLowerCase().replace(/\s+/g, '');
+      const isOk = norm(val) === norm(q.ref);
+      if (isOk) { correctCount++; card.classList.add('ok'); dot.classList.add('ok'); exp.classList.add('ok'); }
+      else { card.classList.add('err'); dot.classList.add('err'); exp.classList.add('err'); }
+      exp.innerHTML = `<strong>${isOk ? '✓ Chính xác!' : '✗ Chưa khớp.'} Đáp án tham khảo: <code>${esc(q.ref)}</code></strong><br>${esc(q.explain)}`;
+    } else {
+      dot.classList.add('ok'); exp.classList.add('info');
+      exp.innerHTML = `<strong>Gợi ý đáp án / Hướng dẫn giải:</strong><br><pre class="code" style="margin:6px 0 6px;"><code>${esc(q.ref)}</code></pre>${esc(q.explain)}`;
+    }
+  });
+  const banner = document.getElementById('scoreBanner');
+  banner.classList.add('show');
+  if (autoTotal > 0) {
+    const pct = Math.round((correctCount / autoTotal) * 100);
+    document.getElementById('scoreBig').textContent = `${correctCount}/${autoTotal} câu đúng (${pct}%)`;
+    document.getElementById('scoreSub').textContent = `Điểm quy đổi hệ 10: ${(correctCount * 10 / autoTotal).toFixed(2)} / 10`;
+  } else {
+    document.getElementById('scoreBig').textContent = `Đã hiện gợi ý đáp án`;
+    document.getElementById('scoreSub').textContent = `Đề tự luận – bạn hãy tự đối chiếu với gợi ý bên dưới.`;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  submitted = false;
+  document.getElementById('scoreBanner').classList.remove('show');
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>

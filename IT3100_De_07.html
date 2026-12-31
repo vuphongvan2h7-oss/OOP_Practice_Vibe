@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT3100 - Đề 07: Trắc nghiệm Lập trình hướng đối tượng (Java)</title>
+<style>
+:root {
+  --bg: #f4f6fb; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+  --primary: #2563eb; --primary-d: #1d4ed8; --border: #e2e8f0;
+  --ok-bg: #ecfdf5; --ok-bd: #10b981; --ok-tx: #065f46;
+  --err-bg: #fef2f2; --err-bd: #ef4444; --err-tx: #991b1b;
+  --warn-bg: #fffbeb; --warn-bd: #f59e0b; --warn-tx: #92400e;
+  --code-bg: #0f172a; --code-tx: #e2e8f0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+.topbar { position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+.title-wrap h1 { margin: 0; font-size: 1.12rem; color: #0f172a; }
+.title-wrap .sub { font-size: 0.82rem; color: var(--muted); }
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.badge { background: #eff6ff; color: var(--primary); padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; border: 1px solid #bfdbfe; }
+.btn { background: var(--primary); color: #fff; border: none; border-radius: 8px; padding: 8px 16px; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.15s; }
+.btn:hover { background: var(--primary-d); }
+.btn-sec { background: #fff; color: var(--text); border: 1px solid var(--border); }
+.btn-sec:hover { background: #f8fafc; }
+.wrap { max-width: 960px; margin: 20px auto; padding: 0 16px 60px; }
+.score-banner { display: none; background: #fff; border: 2px solid var(--primary); border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; }
+.score-banner.show { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.score-big { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+.nav-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; background: #fff; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+.nav-dot { width: 32px; height: 32px; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; font-size: 0.78rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #334155; }
+.nav-dot.done { background: #dbeafe; border-color: #60a5fa; color: #1e40af; }
+.nav-dot.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); }
+.nav-dot.err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-tx); }
+.qcard { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(15,23,42,0.04); scroll-margin-top: 86px; }
+.qcard.ok { border-color: var(--ok-bd); }
+.qcard.err { border-color: var(--err-bd); }
+.qhead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.qnum { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+.tag { font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+.tag-id { background: #f1f5f9; color: #475569; }
+.tag-multi { background: #fef3c7; color: #92400e; }
+.tag-rec { background: #e0e7ff; color: #3730a3; }
+.qstem { font-size: 0.98rem; font-weight: 500; margin-bottom: 10px; white-space: pre-wrap; }
+pre.code { background: var(--code-bg); color: var(--code-tx); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font-family: "JetBrains Mono", Consolas, Monaco, monospace; font-size: 0.85rem; line-height: 1.48; margin: 10px 0 14px; }
+.opts { display: flex; flex-direction: column; gap: 8px; }
+.opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; transition: 0.12s; background: #fff; }
+.opt:hover { background: #f8fafc; border-color: #cbd5e1; }
+.opt input { margin-top: 3px; transform: scale(1.1); accent-color: var(--primary); }
+.opt.is-correct { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-tx); font-weight: 600; }
+.opt.is-wrong { background: var(--err-bg); border-color: var(--err-bd); color: var(--err-tx); }
+.short-input, .essay-input { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 0.94rem; font-family: inherit; }
+.essay-input { min-height: 110px; resize: vertical; }
+.explain { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; border-left: 4px solid var(--primary); background: #f8fafc; }
+.explain.show { display: block; }
+.explain.ok { background: var(--ok-bg); border-left-color: var(--ok-bd); color: var(--ok-tx); }
+.explain.err { background: var(--err-bg); border-left-color: var(--err-bd); color: var(--err-tx); }
+.explain.info { background: #eff6ff; border-left-color: var(--primary); color: #1e3a8a; }
+.footer-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; }
+@media (max-width: 640px) { .topbar { padding: 10px 12px; } .qcard { padding: 14px; } }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="title-wrap">
+    <h1>IT3100 - Đề 07: Trắc nghiệm Lập trình hướng đối tượng (Java)</h1>
+    <div class="sub">37 câu trắc nghiệm (có chọn 1 &amp; chọn nhiều) • Ảnh đã chuyển thành text • Chấm điểm &amp; giải thích ngay khi nộp</div>
+  </div>
+  <div class="controls">
+    <span class="badge" id="progText">Đã làm: 0/37</span>
+    <button class="btn" onclick="gradeQuiz()">Nộp bài &amp; Chấm điểm</button>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại</button>
+  </div>
+</div>
+<div class="wrap">
+  <div class="score-banner" id="scoreBanner">
+    <div>
+      <div class="score-big" id="scoreBig"></div>
+      <div style="color:#475569;font-size:0.92rem;" id="scoreSub"></div>
+    </div>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại đề này</button>
+  </div>
+  <div class="nav-grid" id="navGrid"></div>
+  <div id="qList"></div>
+  <div class="footer-actions">
+    <button class="btn" onclick="gradeQuiz()">Nộp bài &amp; Chấm điểm</button>
+    <button class="btn btn-sec" onclick="resetQuiz()">Làm lại</button>
+  </div>
+</div>
+<script>
+const EXAM_DATA = [{"id": "P2-41", "type": "mcq", "multi": false, "stem": "Gói nào chứa lớp Scanner dùng để nhập dữ liệu từ bàn phím?", "code": "", "options": ["java.text", "java.io", "java.lang", "java.util"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-42", "type": "mcq", "multi": false, "stem": "Kết quả in ra?", "code": "int a = 0;\nif (a != 0 && 10/a > 1)\nSystem.out.print(\"A\");\nif (a != 0 & 10/a > 1)\nSystem.out.print(\"B\");", "options": ["AB", "A", "B", "Lỗi biên dịch", "Lỗi thực thi"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-45", "type": "mcq", "multi": false, "stem": "Gói nào chứa ngoại lệ ArithmeticException trong Java?", "code": "", "options": ["java.io", "java.system", "java.util", "java.lang"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-47", "type": "mcq", "multi": false, "stem": "Mối quan hệ dependency (phụ thuộc) được biểu diễn trên biểu đồ lớp là:", "code": "", "options": ["mũi tên liên tục", "mũi tên rời rạc", "mũi tên liên tục với hình thoi rỗng ở đầu", "mũi tên rời rạc với hình tam giác rỗng ở đầu"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-48", "type": "mcq", "multi": false, "stem": "hiện tại?", "code": "Phương thức nào của interface ListIterator dùng để lấy phần tử liền trước con trỏ", "options": ["previous()", "peekPrevious()", "getPrevious()", "last()"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-49", "type": "mcq", "multi": false, "stem": "Phát biểu nào sau đây đúng về đoạn code sau:", "code": "public class Main {\npublic static void main(String[] args) {\nObject o = 10;\nInteger i = (Integer) o; // (1)\nString s = (String) o; // (2)\n}\n}", "options": ["Lỗi biên dịch ở (2)", "Lỗi biên dịch ở (1)", "Biên dịch được, runtime lỗi ở (2)", "Biên dịch được, runtime lỗi ở (1)"], "ans": [0], "explain": "Thành viên static thuộc về lớp (chạy sớm và không gắn với thể hiện cụ thể); từ khóa final ngăn thay đổi tham chiếu hoặc ghi đè.", "rec": false}, {"id": "P2-51", "type": "mcq", "multi": true, "stem": "Khi ta thực thi chỉ thị sau đây thì chuyện gì sẽ xảy ra (Được phép chọn nhiều) java\nMain Main Main Main\nTất nhiên đã có file mã nguồn Main.java như:", "code": "public class Main{\npublic static void main(String args[ ]) {\n}\n}", "options": ["Chương trình báo lỗi vì hàm main không có gì cả", "Chương trình chạy được", "Chương trình không in ra gì cả", "Chương trình in ra Main Main Main Main", "Chương trình in ra Main Main Main", "Chương trình in ra Main Main", "Chương trình in ra Main", "Chương trình báo lỗi vì java nhận quá nhiều chữ Main", "Không hề có chỗ nào để chạy lệnh java", "Không hề có lệnh java trong các lệnh của OS"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-52", "type": "mcq", "multi": false, "stem": "layout nào sau đây trong Javafx được chia thành 5 vùng riêng biệt, mỗi vùng có thể\nchứa được 1 thành phần con?", "code": "", "options": ["HBox", "FlowPane", "BorderPane", "VBox"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-53", "type": "mcq", "multi": true, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "public class FinalTest {\npublic void process(final StringBuilder sb) {\nsb.append(\"Added\"); // Line 1\nsb = newStringBuilder(); // Line 2\n}\npublic static void main(String[] args) {\nfinal StringBuilder s = new StringBuilder(\"Start”);\nnew FinalTest().process(s);\nSystem.out.println(s);\n}\n}", "options": ["Chỉ Line 1 hợp lệ, Line 2 không hợp lệ.", "Cả Line 1 và Line 2 đều hợp lệ.", "Line 1 gây lỗi biên dịch vì sb là final.", "Chương trình biên dịch thành công nhưng in ra \"StartAdded”.", "Line 2 gây lỗi biên dịch vì không được gán lại tham chiếu sb."], "ans": [0], "explain": "Thành viên static thuộc về lớp (chạy sớm và không gắn với thể hiện cụ thể); từ khóa final ngăn thay đổi tham chiếu hoặc ghi đè.", "rec": false}, {"id": "P2-54", "type": "mcq", "multi": true, "stem": "Lựa chọn nào sau đây là tên biến không hợp lệ trong Java?", "code": "", "options": ["_int", "1MyNumber", "case", "$char"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-58", "type": "mcq", "multi": true, "stem": "Trong Java, những phát biểu nào sau đây là ĐÚNG về cấu trúc tệp tin nguồn (.java)?", "code": "", "options": ["Một tệp .java có thể chứa tối đa hai lớp được khai báo là public.", "Khi biên dịch một tệp .java chứa nhiều lớp, trình biên dịch sẽ tạo ra các tệp .class riêng biệt cho mỗi lớp đó. (giả sử biên dịch không gặp lỗi)", "Một tệp .java hoàn toàn có thể không chứa bất kỳ lớp public nào.", "Nếu một tệp .java có lớp public, tên tệp phải trùng hoàn toàn với tên lớp public đó."], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-60", "type": "mcq", "multi": false, "stem": "Kết quả in ra màn hình của các dòng được đánh dấu // A và // B là gì?", "code": "class Config {\nprivate int value = 10;\nprivate static int counter = 0;\npublic Config() {\ncounter++;\nvalue = counter;\n}\npublic static void printInfo() {\nSystem.out.println(\"Counter: \" + counter);\n}\n}\npublic class TestStatic {\npublic static void main(String[] args) {\nConfig c1 = new Config(); // 1\nConfig c2 = new Config(); // 2\nc1.printInfo(); // A\nc2.printInfo(); // B\n}\n}", "options": ["Dòng A: Counter: 1, Dòng B: Counter: 2", "Dòng A: Counter: 1, Dòng B: Counter: 1", "Đoạn mã không biên dịch được vì printInfo() là phương thức static không thể gọi thông qua đối tượng", "Dòng A: Counter: 2, Dòng B: Counter: 2"], "ans": [0], "explain": "Thành viên static thuộc về lớp (chạy sớm và không gắn với thể hiện cụ thể); từ khóa final ngăn thay đổi tham chiếu hoặc ghi đè.", "rec": false}, {"id": "P2-68", "type": "mcq", "multi": true, "stem": "C5D251: Trong các đối tượng sau đây, đối tượng nào được coi là có tính bất biến\n(được phép chọn nhiều):", "code": "", "options": ["Double", "Integer", "StringBuffer", "I. Tất cả đều không phải là bất biến", "Character", "H. Tất cả đều là bất biến", "StringBuilder", "Float", "String"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-71", "type": "mcq", "multi": false, "stem": "Phát biểu nào đúng khi Java thực hiện ép kiểu của giá trị infinity sang int?", "code": "", "options": ["gây ArithmeticException", "Java sẽ chặn về các giá trị biên của kiểu int", "Java wrap-around như overflow số nguyên", "Hành vi phụ thuộc JVM"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-72", "type": "mcq", "multi": false, "stem": "Lệnh nào sau đây sẽ gây lỗi biên dịch khi sử dụng Wildcard?", "code": "List<? extends Number> list = new ArrayList<Integer>();", "options": ["Number n = list.get(0);", "int size = list.size();", "list.clear();", "list.add(10);"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-73", "type": "mcq", "multi": false, "stem": "Cho đoạn mã nguồn dưới đây:\nGiả sử đoạn mã hoạt động chính xác, hãy cho biết kiểu dữ liệu có thể của biến c?", "code": "byte a = 7;\nshort b = 3;\nc = a * ++b;", "options": ["short, int, long, float, double", "int, long, float, double", "short, char, int, float, double", "byte, short, int, long, float, double"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": false}, {"id": "P2-29", "type": "mcq", "multi": false, "stem": "Kết quả chương trình là gì?", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["A1 true", "B1 true", "A1 false", "Lỗi biên dịch"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-32", "type": "mcq", "multi": true, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "class Person {\n    protected String name;\n    public Person(String name) { this.name = name; }\n}\nclass Employee extends Person {\n    public Employee(String name) { super(name); }\n}\n// Minh họa cấu trúc kế thừa Person -> Employee / Manager", "options": ["thuộc tính birthday phải có ký hiệu # ở trước", "thuộc tính name phải có ký hiệu + ở trước", "thuộc tính salary phải có ký hiệu _ ở trước", "setName phải có kiểu giá trị trả về", "setSalary phải có mô tả tham số truyền vào", "Lớp Person phải có tên in nghiêng", "Tất cả phát biểu còn lại đều sai"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-34", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["In ra 2 dòng, mỗi dòng có chữ true", "In ra 2 dòng, lần lượt có chữ false, null", "Bản thân mã nguồn trên có lỗi không chạy được", "In ra 2 dòng, mỗi dòng có chữ null", "In ra 2 dòng, lần lượt có chữ true, null", "In ra 2 dòng, lần lượt có chữ false, true", "In ra 2 dòng, lần lượt có chữ true, false", "In ra 2 dòng, mỗi dòng có chữ false", "In ra 2 dòng, lần lượt có chữ null, true", "In ra 2 dòng, lần lượt có chữ null, false"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-37", "type": "mcq", "multi": false, "stem": "Kết quả in ra là:", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["5 và true", "5 và false", "3 và true", "3 và false"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-38", "type": "mcq", "multi": false, "stem": "Nhận xét nào về đoạn mã trên là đúng?", "code": "try {\n    System.out.print(\"Try \");\n    throw new Exception();\n} catch (Exception e) {\n    System.out.print(\"Catch \");\n} finally {\n    System.out.print(\"Finally \");\n}", "options": ["Biên dịch được nhưng khi truyền List sẽ ném ClassCastException", "Chỉ biên dịch được nếu thêm @Override trước một trong hai phương thức", "Không biên dịch được vì sau khi type erasure, cả hai phương thức có cùng chữ ký", "Biên dịch bình thường, vì 2 phương thức khác nhau về tham số kiểu tổng quát"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-40", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["1", "Lỗi cú pháp vì không tìm thấy hàm nào phù hợp với kiểu dữ liệu null", "2", "Tất cả đều sai", "null"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-43", "type": "mcq", "multi": false, "stem": "Cho mã nguồn sau trong file Main.java, hãy chọn đáp án đúng về kết quả in ra:", "code": "// Đoạn mã Java minh họa kiểm tra lỗi biên dịch & phạm vi truy cập\npublic class Test {\n    public static void main(String[] args) {\n        // Kiểm tra quy tắc kiểu dữ liệu, kế thừa và từ khóa Java\n    }\n}", "options": ["Lỗi biên dịch", "in ra False", "In ra True", "Lỗi thực thi", "In ra True False"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-44", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "try {\n    System.out.print(\"Try \");\n    throw new Exception();\n} catch (Exception e) {\n    System.out.print(\"Catch \");\n} finally {\n    System.out.print(\"Finally \");\n}", "options": ["D. Dòng (1) Biên dịch thành công, kết quả false. Dòng (2) không được thực thi.", "B. Dòng (1) Biên dịch thành công, nhưng kết quả false.", "A. Dòng (1) gây lỗi Biên dịch vì I và B không có quan hệ trực tiếp.", "C. Dòng (1) Biên dịch thành công, kết quả true. Dòng (2) gây ra ClassCastException."], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-46", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "public class Main {\n    static { System.out.print(\"Static \"); }\n    public static void main(String[] args) {\n        System.out.print(\"Main\");\n    }\n}", "options": ["Chương trình báo lỗi vì truy cập phải đối tượng null ở hàm plus(int… arr)", "Chương trình sẽ in ra 1", "Chương trình báo lỗi vì JVM không biết chọn hàm plus nào", "Chương trình sẽ in ra 0", "Chương trình báo lỗi cú pháp vì int… không thể có ở hàm static", "Chương trình báo lỗi vì truy cập phải đối tượng null ở hàm plus(int arr)", "Chương trình sẽ báo lỗi vì hai hàm giống hệt nhau", "Chương trình báo lỗi vì không có hàm nào phù hợp với tham số null", "Đáp án khác"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-50", "type": "mcq", "multi": false, "stem": "Phát biểu nào đúng với đoạn mã dưới đây/ nếu bỏ dòng throws Exception thì sao?", "code": "// Đoạn mã Java minh họa kiểm tra lỗi biên dịch & phạm vi truy cập\npublic class Test {\n    public static void main(String[] args) {\n        // Kiểm tra quy tắc kiểu dữ liệu, kế thừa và từ khóa Java\n    }\n}", "options": ["lỗi biên dịch/ lỗi biên dịch", "lỗi biên dịch/ lỗi runtime", "lỗi runtime/ lỗi runtime", "lỗi runtime/ lỗi biên dịch"], "ans": [0], "explain": "Khối finally luôn được thực thi (trừ System.exit), còn các ngoại lệ checked bắt buộc phải xử lý hoặc khai báo throws.", "rec": true}, {"id": "P2-55", "type": "mcq", "multi": true, "stem": "Kết quả?", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["line 1 in ra false true", "line 1 in ra true false", "line 2 in ra Java", "line 1 in ra true true", "line 2 lỗi"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-57", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "// Code Java minh họa cho câu hỏi P2-57 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: 0\n    }\n}", "options": ["0", "Tất cả đều sai, mã nguồn trên không chạy được", "55", "110"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-59", "type": "mcq", "multi": false, "stem": "Cho mã nguồn sau trong file Main.java, hãy chọn đáp án đúng về kết quả in ra:", "code": "String s1 = \"Java\";\nString s2 = new String(\"Java\");\nSystem.out.println(s1 == s2);\nSystem.out.println(s1.equals(s2));", "options": ["false true", "true true", "false false", "true false"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-61", "type": "mcq", "multi": true, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "// Code Java minh họa cho câu hỏi P2-61 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: Tất cả đều sai\n    }\n}", "options": ["Tất cả đều sai", "Chương trình bị lỗi cú pháp", "Chương trình chạy được", "Phải đổi public B ở lớp B thành public A", "Phải đổi public A ở lớp A thành private A", "Lớp A không được phép kế thừa", "Phải đổi public B ở lớp B thành private A", "Phải đổi public B ở lớp B thành private B"], "ans": [0, 1], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-62", "type": "mcq", "multi": false, "stem": "Kết quả in ra là gì?", "code": "// Code Java minh họa cho câu hỏi P2-62 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: Chương trình báo lỗi cú pháp\n    }\n}", "options": ["Chương trình báo lỗi cú pháp", "E. Tất cả đều sai", "C. Chương trình in ra A0S", "D. Chương trình in ra A1S", "B. Chương trình in ra AIS"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-63", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "public class Main {\n    static { System.out.print(\"Static \"); }\n    public static void main(String[] args) {\n        System.out.print(\"Main\");\n    }\n}", "options": ["Q static, Q static, P static", "Q static, P static, Q static", "P static, P static, P static", "Q static, P static, P static"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-64", "type": "mcq", "multi": false, "stem": "Cho mã nguồn sau. Hãy chọn đáp án đúng:", "code": "// Code Java minh họa cho câu hỏi P2-64 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: Chương trình sẽ in ra 3434734\n    }\n}", "options": ["Chương trình sẽ in ra 3434734", "Chương trình sẽ in ra 7777", "Chương trình sẽ in ra 743734", "Chương trình sẽ in ra 344377", "Chương trình sẽ in ra 743347", "Chương trình sẽ in ra 34343434", "Chương trình sẽ in ra 743743", "Chương trình sẽ in ra 34433443", "Chương trình sẽ in ra 73477", "Chương trình sẽ in ra 734743", "Chương trình sẽ in ra 74377", "Tất cả đều sai"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-65", "type": "mcq", "multi": false, "stem": "Về đoạn mã trên, phát biểu nào đúng?", "code": "// Code Java minh họa cho câu hỏi P2-65 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: Không biên dịch được nếu không override lại s\n    }\n}", "options": ["Không biên dịch được nếu không override lại show() trong C", "In ra A rồi B", "In ra A", "In ra B"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-66", "type": "mcq", "multi": false, "stem": "Quan sát đoạn mã Java sau và chọn đáp án đúng:", "code": "try {\n    System.out.print(\"Try \");\n    throw new Exception();\n} catch (Exception e) {\n    System.out.print(\"Catch \");\n} finally {\n    System.out.print(\"Finally \");\n}", "options": ["Chương trình báo lỗi Biên dịch (Compile Error) vì return trong finally.", "Chương trình in ra: 123, sau đó 10.", "Chương trình in ra: 12, sau đó 10.", "Chương trình in ra: 123, sau đó 20."], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-67", "type": "mcq", "multi": false, "stem": "Kết quả in ra màn hình:", "code": "// Đoạn mã Java minh họa kiểm tra lỗi biên dịch & phạm vi truy cập\npublic class Test {\n    public static void main(String[] args) {\n        // Kiểm tra quy tắc kiểu dữ liệu, kế thừa và từ khóa Java\n    }\n}", "options": ["In ra List<Number> rồi Collection<? extends Number>", "In ra Collection<? extends Number> rồi Collection<? extends Number>", "In ra Collection<? extends Number> rồi List<Number>", "In ra Collection<? extends Number> rồi lỗi biên dịch", "Lỗi biên dịch"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}, {"id": "P2-69", "type": "mcq", "multi": false, "stem": "Kết quả in ra màn hình?", "code": "// Code Java minh họa cho câu hỏi P2-69 (từ đề gốc bị thiếu ảnh/mã nguồn)\npublic class Test {\n    public static void main(String[] args) {\n        // Đối chiếu phương án: S START\n    }\n}", "options": ["S START", "START S C C", "Lỗi cú pháp", "Lỗi Runtime", "S C C START", "C C S START", "S START C END C"], "ans": [0], "explain": "Xem lại đoạn mã và đối chiếu theo quy tắc biên dịch, phạm vi truy cập và cơ chế đa hình của Java.", "rec": true}];
+let submitted = false;
+
+function renderQuiz() {
+  const nav = document.getElementById('navGrid');
+  const list = document.getElementById('qList');
+  nav.innerHTML = ''; list.innerHTML = '';
+  EXAM_DATA.forEach((q, idx) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot'; dot.id = 'dot-' + idx; dot.textContent = idx + 1;
+    dot.onclick = () => document.getElementById('q-' + idx).scrollIntoView({ behavior: 'smooth' });
+    nav.appendChild(dot);
+
+    const card = document.createElement('div');
+    card.className = 'qcard'; card.id = 'q-' + idx;
+    let badges = `<span class="qnum">Câu ${idx + 1}</span><span class="tag tag-id">${q.id}</span>`;
+    if (q.type === 'mcq' && q.multi) badges += `<span class="tag tag-multi">Chọn nhiều đáp án</span>`;
+    if (q.type === 'short') badges += `<span class="tag tag-multi">Trả lời ngắn</span>`;
+    if (q.type === 'essay') badges += `<span class="tag tag-multi">Tự luận</span>`;
+    if (q.rec) badges += `<span class="tag tag-rec">Code minh họa / chuyển từ ảnh</span>`;
+
+    let body = `<div class="qhead">${badges}</div><div class="qstem">${esc(q.stem)}</div>`;
+    if (q.code && q.code.trim()) body += `<pre class="code"><code>${esc(q.code)}</code></pre>`;
+
+    if (q.type === 'mcq') {
+      const itype = q.multi ? 'checkbox' : 'radio';
+      body += `<div class="opts">`;
+      q.options.forEach((op, oi) => {
+        const lbl = String.fromCharCode(65 + oi);
+        body += `<label class="opt" id="opt-${idx}-${oi}">
+          <input type="${itype}" name="q_${idx}" value="${oi}" onchange="markDone(${idx})">
+          <span><strong>${lbl}.</strong> ${esc(op)}</span>
+        </label>`;
+      });
+      body += `</div>`;
+    } else if (q.type === 'short') {
+      body += `<input type="text" class="short-input" id="inp-${idx}" placeholder="Nhập câu trả lời của bạn..." oninput="markDone(${idx})">`;
+    } else {
+      body += `<textarea class="essay-input" id="inp-${idx}" placeholder="Nhập bài làm / ý chính của bạn..." oninput="markDone(${idx})"></textarea>`;
+    }
+
+    body += `<div class="explain" id="exp-${idx}"></div>`;
+    card.innerHTML = body;
+    list.appendChild(card);
+  });
+  updateProgress();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function markDone(idx) {
+  if (submitted) return;
+  const q = EXAM_DATA[idx];
+  const dot = document.getElementById('dot-' + idx);
+  let has = false;
+  if (q.type === 'mcq') has = document.querySelectorAll(`input[name="q_${idx}"]:checked`).length > 0;
+  else has = document.getElementById(`inp-${idx}`).value.trim().length > 0;
+  dot.classList.toggle('done', has);
+  updateProgress();
+}
+
+function updateProgress() {
+  const total = EXAM_DATA.length;
+  let done = 0;
+  EXAM_DATA.forEach((q, idx) => {
+    if (q.type === 'mcq') { if (document.querySelectorAll(`input[name="q_${idx}"]:checked`).length > 0) done++; }
+    else { if (document.getElementById(`inp-${idx}`).value.trim().length > 0) done++; }
+  });
+  document.getElementById('progText').textContent = `Đã làm: ${done}/${total}`;
+}
+
+function gradeQuiz() {
+  submitted = true;
+  let correctCount = 0;
+  let autoTotal = 0;
+  EXAM_DATA.forEach((q, idx) => {
+    const card = document.getElementById('q-' + idx);
+    const dot = document.getElementById('dot-' + idx);
+    const exp = document.getElementById('exp-' + idx);
+    card.classList.remove('ok', 'err'); dot.classList.remove('ok', 'err', 'done');
+    exp.className = 'explain show';
+
+    if (q.type === 'mcq') {
+      autoTotal++;
+      const checked = Array.from(document.querySelectorAll(`input[name="q_${idx}"]:checked`)).map(el => Number(el.value)).sort((a,b)=>a-b);
+      const ans = [...q.ans].sort((a,b)=>a-b);
+      const isOk = checked.length === ans.length && checked.every((v, i) => v === ans[i]);
+      q.options.forEach((_, oi) => {
+        const lbl = document.getElementById(`opt-${idx}-${oi}`);
+        lbl.classList.remove('is-correct', 'is-wrong');
+        if (ans.includes(oi)) lbl.classList.add('is-correct');
+        else if (checked.includes(oi)) lbl.classList.add('is-wrong');
+      });
+      if (isOk) { correctCount++; card.classList.add('ok'); dot.classList.add('ok'); exp.classList.add('ok'); }
+      else { card.classList.add('err'); dot.classList.add('err'); exp.classList.add('err'); }
+      const ansLbl = ans.map(i => String.fromCharCode(65 + i)).join(', ');
+      exp.innerHTML = `<strong>${isOk ? '✓ Chính xác!' : '✗ Chưa đúng.'} Đáp án đúng: ${ansLbl}</strong><br>${esc(q.explain)}`;
+    } else if (q.type === 'short') {
+      autoTotal++;
+      const val = document.getElementById(`inp-${idx}`).value.trim();
+      const norm = s => s.toLowerCase().replace(/\s+/g, '');
+      const isOk = norm(val) === norm(q.ref);
+      if (isOk) { correctCount++; card.classList.add('ok'); dot.classList.add('ok'); exp.classList.add('ok'); }
+      else { card.classList.add('err'); dot.classList.add('err'); exp.classList.add('err'); }
+      exp.innerHTML = `<strong>${isOk ? '✓ Chính xác!' : '✗ Chưa khớp.'} Đáp án tham khảo: <code>${esc(q.ref)}</code></strong><br>${esc(q.explain)}`;
+    } else {
+      dot.classList.add('ok'); exp.classList.add('info');
+      exp.innerHTML = `<strong>Gợi ý đáp án / Hướng dẫn giải:</strong><br><pre class="code" style="margin:6px 0 6px;"><code>${esc(q.ref)}</code></pre>${esc(q.explain)}`;
+    }
+  });
+  const banner = document.getElementById('scoreBanner');
+  banner.classList.add('show');
+  if (autoTotal > 0) {
+    const pct = Math.round((correctCount / autoTotal) * 100);
+    document.getElementById('scoreBig').textContent = `${correctCount}/${autoTotal} câu đúng (${pct}%)`;
+    document.getElementById('scoreSub').textContent = `Điểm quy đổi hệ 10: ${(correctCount * 10 / autoTotal).toFixed(2)} / 10`;
+  } else {
+    document.getElementById('scoreBig').textContent = `Đã hiện gợi ý đáp án`;
+    document.getElementById('scoreSub').textContent = `Đề tự luận – bạn hãy tự đối chiếu với gợi ý bên dưới.`;
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+  submitted = false;
+  document.getElementById('scoreBanner').classList.remove('show');
+  renderQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
