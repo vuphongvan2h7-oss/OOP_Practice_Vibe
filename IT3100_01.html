@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT3100 - Đề 01</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #fff; --text: #1b2430; --muted: #5a6577;
+    --border: #d9e1ec; --primary: #1f5eff; --primary-bg: #eef3ff;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #b06000; --warn-bg: #fef7e0;
+    --bad: #c5221f; --bad-bg: #fce8e6; --code-bg: #0f172a; --code-fg: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; }
+  header { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--border); padding: 12px 20px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { font-size: 18px; margin: 0; }
+  .nav-exams { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .nav-exams a { text-decoration: none; font-size: 12px; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text); background: #fff; }
+  .nav-exams a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .stats { font-size: 13px; color: var(--muted); display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .filters { display: flex; gap: 8px; margin: 16px auto 12px; flex-wrap: wrap; padding: 0 20px; }
+  .pill { border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+  .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+  main { padding: 0 20px 48px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+  .q-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .q-id { font-weight: 700; color: var(--primary); font-size: 14px; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; }
+  .b-single { background: var(--primary-bg); color: var(--primary); }
+  .b-multi { background: var(--warn-bg); color: var(--warn); }
+  .b-short { background: #f3e8ff; color: #6b21a8; }
+  .b-img { background: var(--bad-bg); color: var(--bad); }
+  .stem { font-size: 15px; margin-bottom: 10px; white-space: pre-wrap; }
+  pre.code { background: var(--code-bg); color: var(--code-fg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0 12px; line-height: 1.45; }
+  .q-img { max-width: 100%; border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; display: block; }
+  .options { display: grid; gap: 8px; margin-top: 8px; }
+  label.opt { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: .12s; }
+  label.opt:hover { background: #f8fafc; }
+  label.opt.is-correct { background: var(--ok-bg); border-color: var(--ok); }
+  label.opt.is-wrong { background: var(--bad-bg); border-color: var(--bad); }
+  label.opt input { margin-top: 3px; }
+  .short-input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-family: ui-monospace, monospace; font-size: 14px; }
+  .actions { display: flex; gap: 10px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+  button.btn { border: none; background: var(--primary); color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  button.btn:hover { opacity: .92; }
+  button.btn-sec { background: #eef2f6; color: var(--text); }
+  .feedback { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border-left: 4px solid var(--primary); background: var(--primary-bg); font-size: 14px; display: none; }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--ok-bg); border-color: var(--ok); }
+  .feedback.bad { background: var(--bad-bg); border-color: var(--bad); }
+  .feedback.info { background: var(--warn-bg); border-color: var(--warn); }
+  .ans-line { font-weight: 700; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top-row">
+      <h1 id="title">IT3100 - Đề 01</h1>
+      <div class="stats">
+        <span id="stat-done">Đã nộp: 0/0</span>
+        <span id="stat-score">Đúng: 0</span>
+        <button class="btn btn-sec" onclick="resetAll()">Làm lại đề</button>
+      </div>
+    </div>
+    <nav class="nav-exams" id="exam-nav"></nav>
+  </div>
+</header>
+
+<div class="wrap filters" id="filters">
+  <button class="pill active" data-f="all">Tất cả</button>
+  <button class="pill" data-f="ready">Đủ dữ kiện</button>
+  <button class="pill" data-f="img">Có ảnh / thiếu code</button>
+</div>
+
+<main class="wrap" id="quiz"></main>
+
+<script>
+const EXAM_NUM = 1;
+const EXAM_ID = "IT3100_DE_01";
+const EXAM_TITLE = "IT3100 - Đề 01 (17 câu đủ dữ kiện)";
+
+// Cấu trúc mỗi câu:
+// { id, type: "mcq"|"short"|"essay", multi: bool, status: "ready"|"img"|"missing",
+//   stem, code?, img? (data URI), options?, answer: [idx,...] | "text", explain }
+const QUESTIONS = [
+  {
+    id: "P1-2", type: "mcq", multi: true, status: "ready",
+    stem: "Cho lớp Person và lớp Employee sau. Chọn những phát biểu đúng về lớp Employee:",
+    code: `class Person {
+  protected String name;
+  private String print1() { return name; }
+  protected String print2() { return name.toUpperCase(); }
+  protected String print3() { return name.toLowerCase(); }
+}
+class Employee extends Person {
+  private void print1() { System.out.println(name); }
+  protected void print2() { System.out.println("Name: " + name.toUpperCase()); }
+  String print3() { return "Name: " + name.toLowerCase(); }
+}`,
+    options: [
+      "Lỗi biên dịch ở phương thức print3",
+      "Lỗi biên dịch ở phương thức print1",
+      "Không bị lỗi gì cả",
+      "Lỗi biên dịch ở phương thức print2"
+    ],
+    answer: [0, 3],
+    explain: "print1 là private ở lớp cha nên không bị ghi đè (hợp lệ). print2 đổi kiểu trả về String -> void (lỗi). print3 thu hẹp quyền truy cập protected -> default (lỗi)."
+  },
+  {
+    id: "P1-4", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn phát biểu đúng về lớp trừu tượng (abstract class)",
+    options: [
+      "Không thể tạo thể hiện trực tiếp của lớp trừu tượng.",
+      "Lớp trừu tượng không cần có phương thức khởi dựng",
+      "Lớp trừu tượng thường chưa hoàn thiện, được dùng làm lớp cơ sở để các lớp khác kế thừa.",
+      "Lớp trừu tượng phải có ít nhất 1 phương thức trừu tượng."
+    ],
+    answer: [0, 2],
+    explain: "Abstract class không thể new trực tiếp và dùng làm lớp cơ sở để kế thừa. Nó có thể có 0 phương thức abstract và trình biên dịch vẫn sinh constructor mặc định nếu không tự khai báo."
+  },
+  {
+    id: "P1-6", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn phát biểu đúng về giao diện (interface)",
+    options: [
+      "Là kiểu dữ liệu trừu tượng, được dùng để đặc tả các hành vi mà các lớp phải thực thi",
+      "Giao diện chỉ chứa các phương thức public (Từ Java 9 trở đi thì có thể có thêm phương thức static và phương thức default)",
+      "Sử dụng giao diện giúp mã nguồn ít bị phụ thuộc vào nhau hơn",
+      "Giao diện giúp mô phỏng đa thừa kế"
+    ],
+    answer: [0, 2, 3],
+    explain: "default/static có từ Java 8; từ Java 9 interface có thêm phương thức private nên phát biểu thứ 2 không chính xác."
+  },
+  {
+    id: "P1-9", type: "mcq", multi: true, status: "ready",
+    stem: "Cho lớp Person (package p1) và Employee (package p2). Lớp Employee có lỗi ở những dòng nào?",
+    code: `package p1;
+public class Person {
+  private int a1;
+  int a2;
+  protected int a3;
+  public int a4;
+}
+1. package p2;
+2. import p1.Person;
+3. public class Employee extends Person {
+4.   public void print() {
+5.     System.out.println(a1);
+6.     System.out.println(a2);
+7.     System.out.println(a3);
+8.     System.out.println(a4);
+9.   }
+10. }`,
+    options: ["6", "5", "Không bị lỗi ở dòng nào", "7", "8"],
+    answer: [0, 1],
+    explain: "Khác package: a1 (private) và a2 (default) không truy cập được nên lỗi ở dòng 5 và 6. a3 (protected) truy cập được qua kế thừa, a4 (public) truy cập được."
+  },
+  {
+    id: "P1-12", type: "mcq", multi: false, status: "ready",
+    stem: "Phát biểu nào sau đây là đúng về hàm main trong Java",
+    options: [
+      "một lớp trong mã nguồn Java cho phép có vài hàm main",
+      "một project Java cho phép có vài hàm main",
+      "một project Java cho phép hàm khác gọi hàm main được",
+      "Tất cả các phát biểu về hàm main trong câu này đều đúng",
+      "Tất cả các phát biểu về hàm main trong câu này đều sai"
+    ],
+    answer: [3],
+    explain: "Có thể overload nhiều hàm main trong cùng lớp, nhiều lớp có main trong một project, và hàm khác gọi main như phương thức static bình thường."
+  },
+  {
+    id: "P1-14", type: "mcq", multi: false, status: "ready",
+    stem: "Đâu là cách tạo ra bytecode và kết quả của bytecode từ một mã nguồn java:",
+    options: [
+      "Chạy lệnh java và lấy file .bc",
+      "chạy lệnh javac và lấy file .code",
+      "Chạy jac và lấy file .byte",
+      "Chạy lệnh javac và lấy file .class",
+      "Chạy lệnh javac và lấy file .bytecode",
+      "Chạy lệnh jvc và lấy file .class"
+    ],
+    answer: [3],
+    explain: "Trình biên dịch javac dịch file .java thành bytecode lưu trong file .class."
+  },
+  {
+    id: "P1-16", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn phát biểu sai",
+    options: [
+      "Ta không thể khai báo một phương thức là abstract final trong Java",
+      "Ta có thể khai báo một phương thức là abstract final trong Java",
+      "Một phương thức final có thể được ghi đè trong Java",
+      "Một phương thức final có thể được nạp chồng trong Java"
+    ],
+    answer: [1, 2],
+    explain: "abstract (bắt buộc ghi đè) mâu thuẫn với final (cấm ghi đè). Phương thức final vẫn nạp chồng (overload) bình thường."
+  },
+  {
+    id: "P1-17", type: "mcq", multi: true, status: "ready",
+    stem: "Đâu không phải là lớp con kế thừa từ lớp JavaFX javafx.scene.Node?",
+    options: ["javafx.scene.Point", "javafx.scene.Parent", "javafx.scene.Canvas", "javafx.scene.ImageView"],
+    answer: [0],
+    explain: "Parent, Canvas và ImageView đều kế thừa javafx.scene.Node; còn javafx.scene.Point không phải Node."
+  },
+  {
+    id: "P1-19", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn phát biểu đúng về xử lý sự kiện trong JavaFX",
+    options: [
+      "JavaFX cung cấp các handlers và các filters để xử lý sự kiện",
+      "Khi xử lý sự kiện, các handler được gọi trước, các filter được gọi sau",
+      "Một node có thể đăng ký nhiều handler/filter",
+      "Để xử lý sự kiện rê chuột (drag), sử dụng lớp DragEvent",
+      "filter/handler của parent node không được kế thừa cho các node con của nó",
+      "JavaFX hỗ trợ xử lý sự kiện chuột, bàn phím với 2 lớp MouseEvent và KeyEvent",
+      "Tất cả các handlers đều thực thi giao diện javafx.event.EventHandler. Trong khi đó, các filters cần thực thi một giao diện khác."
+    ],
+    answer: [0, 2, 3, 5],
+    explain: "Filter chạy trước (capturing), handler chạy sau (bubbling) và cả hai đều dùng EventHandler. Lưu ý: parent không 'kế thừa' handler xuống con theo nghĩa OOP nhưng vẫn bắt được sự kiện của node con trong luồng capturing/bubbling."
+  },
+  {
+    id: "P1-22", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn (các) chỉ định không thể sử dụng để khai báo một phương thức:",
+    options: ["private", "protected", "Không lựa chọn nào", "const", "abstract"],
+    answer: [3],
+    explain: "const là từ khóa dự trữ không sử dụng trong Java."
+  },
+  {
+    id: "P1-24", type: "mcq", multi: true, status: "ready",
+    stem: "Phát biểu nào đúng về gói (package) trong Java?",
+    options: [
+      "Mỗi gói sẽ có một thư mục tương ứng",
+      "Kết hợp với chỉ định truy cập của lớp, gói giúp xác định phạm vi hoạt động của lớp",
+      "Cho lớp nào vào gói nào là tùy ý, ta không cần phải chú ý tổ chức sao cho một gói chỉ chứa các lớp có quan hệ với nhau",
+      "Tên gói theo quy ước nên viết hoa chữ cái đầu",
+      "Sử dụng dấu . trong tên gói sẽ tạo quan hệ gói cha gói con (gói nằm trong gói)",
+      "Gói giúp tạo các lớp có tên giống nhau",
+      "Gói giúp tổ chức và xác định vị trí lớp dễ dàng"
+    ],
+    answer: [0, 1, 4, 5, 6],
+    explain: "Quy ước tên gói phải viết thường (lowercase) và nên nhóm các lớp liên quan logic với nhau."
+  },
+  {
+    id: "P1-27", type: "mcq", multi: true, status: "ready",
+    stem: "Chọn những phát biểu đúng về kỹ thuật ghi đè (overriding)",
+    options: [
+      "Phương thức ở lớp con hoàn toàn giống về chữ ký với phương thức kế thừa ở lớp cha",
+      "Phương thức lớp con KHÔNG bắt buộc có cùng kiểu trả về với phương thức kế thừa trong lớp cha",
+      "Chỉ định truy cập ở lớp con KHÔNG giới hạn chặt hơn chỉ định truy cập phương thức kế thừa trong lớp cha",
+      "Phương thức lớp con KHÔNG tung ra kiểu ngoại lệ mới so với phương thức kế thừa trong lớp cha"
+    ],
+    answer: [0, 2, 3],
+    explain: "Ghi đè giữ nguyên chữ ký, không thu hẹp quyền truy cập và không ném checked exception mới/rộng hơn (riêng kiểu trả về hỗ trợ covariant return type từ Java 5)."
+  },
+  {
+    id: "P1-28", type: "mcq", multi: false, status: "ready",
+    stem: "Trong các tên gọi sau đây thì tên nào ám chỉ rằng đây là một phương thức không làm thay đổi trạng thái",
+    options: ["B. inherited operation", "A. query operation", "C. overload operation", "D. override operation", "E. Không có đáp án nào đúng"],
+    answer: [1],
+    explain: "Query operation chỉ đọc/trả về thông tin mà không làm thay đổi trạng thái đối tượng."
+  },
+  {
+    id: "P1-30", type: "mcq", multi: true, status: "ready",
+    stem: "Hãy chọn ra (các) trường hợp mà trình biên dịch cung cấp phương thức khởi tạo mặc định cho lớp A:",
+    options: [
+      "class Z { } class A extends Z { void A() {} }",
+      "class A { public A() { } }",
+      "class A { public A(int x) {} }",
+      "class A { }"
+    ],
+    answer: [0, 3],
+    explain: "void A() {} có kiểu trả về nên chỉ là phương thức thường, không phải constructor. Do đó cả lớp ở phương án A và D đều được sinh constructor mặc định."
+  },
+  {
+    id: "P1-32", type: "mcq", multi: true, status: "ready",
+    stem: "Cho Person <- Employee <- Manager. Chọn TẤT CẢ những phát biểu đúng về đoạn code sau:",
+    code: `1. Person p1 = new Manager();
+2. Employee e = (Employee) p1;
+3. Person p2 = new Employee();
+4. Manager m = (Manager) p2;`,
+    options: [
+      "Dòng 2 là upcasting",
+      "Dòng 2 là downcasting",
+      "Dòng 4 là upcasting",
+      "Dòng 3 là upcasting",
+      "Không dòng nào bị lỗi biên dịch",
+      "Dòng 1 là upcasting",
+      "Dòng 4 là downcasting",
+      "Dòng 3 là downcasting",
+      "Không dòng nào bị lỗi thực thi"
+    ],
+    answer: [1, 3, 4, 5, 6],
+    explain: "Dòng 1, 3 là upcasting; dòng 2, 4 là downcasting. Cả 4 dòng đều biên dịch được, nhưng dòng 4 gây ClassCastException khi chạy vì p2 thực chất là Employee."
+  },
+  {
+    id: "P1-33", type: "mcq", multi: false, status: "ready",
+    stem: "Trong UML, thuộc tính static sẽ",
+    options: ["Được viết bình thường", "Được gạch chân", "Được in nghiêng", "Được in đậm"],
+    answer: [1],
+    explain: "Trong UML, thành viên static (thuộc tính/phương thức mức lớp) được gạch chân."
+  },
+  {
+    id: "P1-34", type: "mcq", multi: true, status: "ready",
+    stem: "Phát biểu nào đúng về khởi tạo và hủy bỏ đối tượng trong Java",
+    options: [
+      "Một lớp luôn luôn có ít nhất 1 phương thức khởi tạo",
+      "Java có phương thức có thể dùng thay thế phương thức hủy là phương thức finalize",
+      "Mỗi đối tượng khi tồn tại và hoạt động được hệ điều hành cấp phát một vùng nhớ để lưu lại các dữ liệu thành phần",
+      "Trong Java không có phương thức hủy",
+      "Các thuộc tính kiểu DL nguyên thủy (int, char, boolean, ...) của đối tượng phải được Lập trình viên khởi tạo trước khi sử dụng"
+    ],
+    answer: [0, 1, 2, 3],
+    explain: "Java dùng Garbage Collector nên không có destructor kiểu C++; thuộc tính nguyên thủy của đối tượng tự có giá trị mặc định. Lưu ý: finalize() đã bị đánh dấu deprecated từ Java 9."
+  }
+];
+
+const state = JSON.parse(localStorage.getItem(EXAM_ID) || "{}");
+let currentFilter = "all";
+
+document.getElementById("title").textContent = EXAM_TITLE;
+const nav = document.getElementById("exam-nav");
+for (let i = 1; i <= 11; i++) {
+  const a = document.createElement("a");
+  a.href = `IT3100_De_${String(i).padStart(2, "0")}.html`;
+  a.textContent = `Đề ${i}`;
+  if (i === EXAM_NUM) a.className = "active";
+  nav.appendChild(a);
+}
+
+const letters = "ABCDEFGHIJKL";
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function render() {
+  const container = document.getElementById("quiz");
+  container.innerHTML = "";
+  const list = QUESTIONS.filter(q => {
+    if (currentFilter === "ready") return q.status === "ready";
+    if (currentFilter === "img") return q.status !== "ready";
+    return true;
+  });
+
+  list.forEach((q, idx) => {
+    const saved = state[q.id] || {};
+    const card = document.createElement("section");
+    card.className = "card";
+
+    let badge = "";
+    if (q.status !== "ready") badge = `<span class="badge b-img">${q.status === "img" ? "Ảnh code gốc" : "Thiếu ảnh/code"}</span>`;
+    else if (q.type === "mcq") badge = `<span class="badge ${q.multi ? "b-multi" : "b-single"}">${q.multi ? "Chọn nhiều" : "Chọn 1"}</span>`;
+    else badge = `<span class="badge b-short">${q.type === "short" ? "Trả lời ngắn" : "Tự luận"}</span>`;
+
+    let bodyHtml = `<div class="q-head"><span class="q-id">Câu ${idx + 1} (${esc(q.id)})</span>${badge}</div>`;
+    bodyHtml += `<div class="stem">${esc(q.stem)}</div>`;
+    if (q.code) bodyHtml += `<pre class="code"><code>${esc(q.code)}</code></pre>`;
+    if (q.img) bodyHtml += `<img class="q-img" src="${q.img}" alt="Code ${esc(q.id)}">`;
+
+    if (q.type === "mcq") {
+      bodyHtml += `<div class="options">` + q.options.map((o, oi) => {
+        const checked = Array.isArray(saved.sel) && saved.sel.includes(oi) ? "checked" : "";
+        let cls = "";
+        if (saved.submitted && Array.isArray(q.answer)) {
+          if (q.answer.includes(oi)) cls = "is-correct";
+          else if (checked) cls = "is-wrong";
+        }
+        return `<label class="opt ${cls}">
+          <input type="${q.multi ? "checkbox" : "radio"}" name="q_${q.id}" value="${oi}" ${checked} onchange="saveSel('${q.id}', ${q.multi})">
+          <span><b>${letters[oi]}.</b> ${esc(o)}</span>
+        </label>`;
+      }).join("") + `</div>`;
+    } else if (q.type === "short") {
+      bodyHtml += `<input class="short-input" id="in_${q.id}" placeholder="Nhập kết quả..." value="${esc(saved.text || "")}" oninput="saveText('${q.id}')">`;
+    }
+
+    bodyHtml += `<div class="actions">
+      <button class="btn" onclick="submitQ('${q.id}')">${q.type === "essay" ? "Xem gợi ý" : "Nộp câu này"}</button>
+      <button class="btn btn-sec" onclick="clearQ('${q.id}')">Chọn lại</button>
+    </div>`;
+
+    const fbCls = saved.submitted ? ("show " + (saved.result || "info")) : "";
+    let fbHtml = "";
+    if (saved.submitted) {
+      if (q.status !== "ready") {
+        fbHtml = `<div class="ans-line">Chưa chấm tự động</div><div>Câu này cần ảnh/code gốc để xác minh đáp án chính xác.</div>`;
+      } else if (q.type === "mcq") {
+        const ansText = q.answer.map(i => letters[i]).join(", ");
+        const prefix = saved.result === "ok" ? "Chính xác! " : "Chưa đúng. ";
+        fbHtml = `<div class="ans-line">${prefix}Đáp án gợi ý: ${ansText}</div><div>${esc(q.explain)}</div>`;
+      } else if (q.type === "short") {
+        const prefix = saved.result === "ok" ? "Chính xác! " : "Chưa khớp. ";
+        fbHtml = `<div class="ans-line">${prefix}Đáp án gợi ý: ${esc(q.answer)}</div><div>${esc(q.explain)}</div>`;
+      } else {
+        fbHtml = `<div class="ans-line">Gợi ý đáp án:</div><div style="white-space:pre-wrap">${esc(q.explain)}</div>`;
+      }
+    }
+    bodyHtml += `<div class="feedback ${fbCls}" id="fb_${q.id}">${fbHtml}</div>`;
+    card.innerHTML = bodyHtml;
+    container.appendChild(card);
+  });
+  updateStats();
+}
+
+function saveSel(id, multi) {
+  const inputs = [...document.querySelectorAll(`input[name="q_${id}"]:checked`)];
+  state[id] = { ...(state[id] || {}), sel: inputs.map(i => Number(i.value)) };
+  localStorage.setItem(EXAM_ID, JSON.stringify(state));
+}
+function saveText(id) {
+  const val = document.getElementById(`in_${id}`).value;
+  state[id] = { ...(state[id] || {}), text: val };
+  localStorage.setItem(EXAM_ID, JSON.stringify(state));
+}
+function submitQ(id) {
+  const q = QUESTIONS.find(x => x.id === id);
+  const cur = state[id] || {};
+  if (q.status !== "ready" || q.type === "essay") {
+    state[id] = { ...cur, submitted: true, result: "info" };
+  } else if (q.type === "mcq") {
+    const sel = [...(cur.sel || [])].sort((a,b) => a - b);
+    const ans = [...q.answer].sort((a,b) => a - b);
+    const ok = sel.length === ans.length && sel.every((v, i) => v === ans[i]);
+    state[id] = { ...cur, submitted: true, result: ok ? "ok" : "bad" };
+  } else if (q.type === "short") {
+    const got = String(cur.text || "").trim().replace(/\s+/g, " ");
+    const exp = String(q.answer).trim().replace(/\s+/g, " ");
+    state[id] = { ...cur, submitted: true, result: got === exp ? "ok" : "bad" };
+  }
+  localStorage.setItem(EXAM_ID, JSON.stringify(state));
+  render();
+}
+function clearQ(id) {
+  delete state[id];
+  localStorage.setItem(EXAM_ID, JSON.stringify(state));
+  render();
+}
+function resetAll() {
+  Object.keys(state).forEach(k => delete state[k]);
+  localStorage.removeItem(EXAM_ID);
+  render();
+}
+function updateStats() {
+  const gradable = QUESTIONS.filter(q => q.status === "ready" && q.type !== "essay");
+  const done = gradable.filter(q => state[q.id]?.submitted).length;
+  const ok = gradable.filter(q => state[q.id]?.submitted && state[q.id]?.result === "ok").length;
+  document.getElementById("stat-done").textContent = `Đã nộp: ${done}/${gradable.length}`;
+  document.getElementById("stat-score").textContent = `Đúng: ${ok}`;
+}
+
+document.querySelectorAll(".pill").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.f;
+    render();
+  };
+});
+render();
+</script>
+</body>
+</html>
